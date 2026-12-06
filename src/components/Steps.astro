@@ -1,0 +1,64 @@
+---
+import { precio, formatoPrecio } from '../data/negocio';
+
+const steps = [
+  { title: 'Elige tu vaso', text: 'Mini, Clásico o Galore. Tú decides qué tanto antojo traes.', bg: 'var(--pink)', ink: '#fff' },
+  { title: 'Escoge tu sabor', text: 'Servimos el helado soft al momento, en una espiral bien alta.', bg: 'var(--cyan)', ink: 'var(--choco-dark)' },
+  { title: 'Cúbrelo de toppings', text: 'Chocolate, fresas, chispas, galleta y mucho más. ¡A tu manera!', bg: 'var(--yellow)', ink: 'var(--choco-dark)' },
+  { title: 'Pesa y disfruta', text: `Pagas por peso: ${formatoPrecio(precio.porOz)} la onza (${precio.nota}).`, bg: '#7bd389', ink: 'var(--choco-dark)' },
+];
+---
+
+<section id="como" class="section">
+  <div class="container">
+    <h2 class="section-title reveal">Así de fácil</h2>
+    <ol class="steps">
+      {steps.map((s, i) => (
+        <li class="reveal" style={`transition-delay:${i * 0.15}s`}>
+          <span class="num float" style={`background:${s.bg};color:${s.ink};animation-delay:${i * 0.4}s`}>{i + 1}</span>
+          <h3>{s.title}</h3>
+          <p>{s.text}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .steps {
+    list-style: none;
+    margin: 48px 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 28px;
+  }
+  li {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .num {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    border: 4px solid var(--choco);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 34px;
+  }
+  h3 {
+    font-size: 26px;
+    font-weight: 700;
+  }
+  p {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.55;
+    color: var(--choco-text);
+  }
+</style>

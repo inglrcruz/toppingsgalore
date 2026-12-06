@@ -1,0 +1,58 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import Marquee from '../components/Marquee.astro';
+import Builder from '../components/Builder.astro';
+import Menu from '../components/Menu.astro';
+import Steps from '../components/Steps.astro';
+import Visit from '../components/Visit.astro';
+import Wave from '../components/Wave.astro';
+import Extras from '../components/Extras.astro';
+---
+
+<Layout>
+  <Header />
+  <main>
+    <Hero />
+    <Marquee />
+    <Builder />
+    <Wave top="var(--cream)" bottom="var(--pink-soft)" />
+    <Menu />
+    <Wave top="var(--pink-soft)" bottom="var(--choco)" />
+    <Extras />
+    <Wave top="var(--choco)" bottom="var(--cream)" flip />
+    <Steps />
+    <Visit />
+  </main>
+  <footer class="footer">
+    <div class="container row">
+      <p class="brand">Toppings Galore</p>
+      <p>Helado soft con toppings sin límite. © {new Date().getFullYear()}</p>
+    </div>
+  </footer>
+</Layout>
+
+<style>
+  .footer {
+    background: var(--choco);
+    color: var(--pink-soft);
+    padding: 40px 24px;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .footer p {
+    margin: 0;
+  }
+  .brand {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 24px;
+    color: #fff;
+  }
+</style>

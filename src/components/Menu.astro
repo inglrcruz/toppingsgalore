@@ -1,0 +1,254 @@
+---
+import { tamanos, precio, formatoPrecio } from '../data/negocio';
+
+const ozInicial = 12;
+
+const icons: Record<string, { path: string; badge: string }> = {
+  mini: { path: 'M7 11h10l-1.5 9h-7z M8 11a4 4 0 0 1 8 0', badge: 'var(--cyan)' },
+  clasico: { path: 'M6 10h12l-2 11H8z M7 10a5 5 0 0 1 10 0 M12 3v2', badge: '#fff' },
+  galore: { path: 'M5 9h14l-2.5 12h-9z M6 9a6 6 0 0 1 12 0 M9 4l1 2 M15 4l-1 2 M12 2v3', badge: 'var(--yellow)' },
+};
+const sizes = tamanos.map((t) => ({ ...t, icon: icons[t.id]?.path ?? icons.mini.path, badge: icons[t.id]?.badge ?? '#fff' }));
+---
+
+<section id="menu" class="section menu">
+  <div class="container">
+    <h2 class="section-title reveal">Paga solo lo que sirves</h2>
+    <p class="section-lead reveal">Helado y toppings se pesan juntos. Llena tu vaso como quieras.</p>
+
+    <div class="price-box reveal">
+      <div class="sticker wobble">
+        <span class="big">{formatoPrecio(precio.porOz)}</span>
+        <span class="unit">por oz</span>
+      </div>
+      <div class="calc" data-calc data-rate={precio.porOz} data-moneda={precio.moneda}>
+        <label for="oz-range" class="calc-label">
+          Calcula tu vaso: <output for="oz-range" data-oz>{ozInicial} oz</output>
+        </label>
+        <input id="oz-range" type="range" min="4" max="32" step="1" value={ozInicial} data-range />
+        <p class="total">
+          <span data-total>{formatoPrecio(ozInicial * precio.porOz)}</span>
+          <span class="tax">{precio.nota}</span>
+        </p>
+        <p class="fine">Precio por onza sin impuesto. El total final es el de la báscula en caja.</p>
+      </div>
+    </div>
+
+    <h3 class="sub reveal">Elige tu vaso</h3>
+
+    <div class="cards">
+      {sizes.map((s, i) => (
+        <article class:list={['card', 'reveal', { featured: s.featured }]} style={`transition-delay:${i * 0.12}s`}>
+          {s.featured && <span class="ribbon wobble">EL FAVORITO</span>}
+          <div class="icon" style={`background:${s.badge}`} aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#702314" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d={s.icon} />
+            </svg>
+          </div>
+          <h3>{s.name}</h3>
+          <p>{s.text}</p>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  const calc = document.querySelector<HTMLElement>('[data-calc]');
+  if (calc) {
+    const rate = Number(calc.dataset.rate);
+    const moneda = calc.dataset.moneda ?? '$';
+    const range = calc.querySelector<HTMLInputElement>('[data-range]')!;
+    const ozOut = calc.querySelector<HTMLOutputElement>('[data-oz]')!;
+    const total = calc.querySelector<HTMLElement>('[data-total]')!;
+    range.addEventListener('input', () => {
+      const oz = Number(range.value);
+      ozOut.textContent = `${oz} oz`;
+      total.textContent = `${moneda}${(oz * rate).toLocaleString('es', { maximumFractionDigits: 2 })}`;
+      total.classList.remove('bump');
+      void total.offsetWidth;
+      total.classList.add('bump');
+    });
+  }
+</script>
+
+<style>
+  .menu {
+    background: var(--pink-soft);
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 28px;
+  }
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 32px;
+    background: #fff;
+    border: 4px solid var(--choco);
+    border-radius: 32px;
+    box-shadow: 0 10px 0 var(--choco);
+  }
+  .card.is-visible:hover {
+    transform: translateY(-10px) rotate(-1.5deg);
+    transition-delay: 0s !important;
+  }
+  .featured {
+    background: var(--pink);
+  }
+  .featured h3,
+  .featured p {
+    color: #fff;
+    font-weight: 600;
+  }
+  .ribbon {
+    position: absolute;
+    top: -18px;
+    right: 24px;
+    background: var(--cyan);
+    color: var(--choco-dark);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 15px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 3px solid var(--choco);
+  }
+  .icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 20px;
+    border: 3px solid var(--choco);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  h3 {
+    font-size: 30px;
+    font-weight: 700;
+  }
+  p {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--choco-text);
+  }
+  .price-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 32px 48px;
+    background: #fff;
+    border: 4px solid var(--choco);
+    border-radius: 40px;
+    box-shadow: 0 10px 0 var(--choco);
+    padding: 40px;
+    margin-bottom: 72px;
+  }
+  .sticker {
+    flex: 0 0 auto;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: var(--pink);
+    border: 4px solid var(--choco);
+    box-shadow: 0 8px 0 var(--choco);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-family: var(--font-display);
+    font-weight: 700;
+    margin: 0 auto;
+  }
+  .sticker .big {
+    font-size: 72px;
+    line-height: 1;
+  }
+  .sticker .unit {
+    font-size: 26px;
+  }
+  .calc {
+    flex: 1 1 320px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .calc-label {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 26px;
+    color: var(--choco);
+  }
+  .calc-label output {
+    display: inline-block;
+    min-width: 3.5em;
+    color: var(--pink-ink);
+  }
+  input[type='range'] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 22px;
+    border-radius: 999px;
+    border: 3px solid var(--choco);
+    background: repeating-linear-gradient(90deg, var(--cyan) 0 22px, #fff 22px 44px);
+    cursor: pointer;
+  }
+  input[type='range']::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--pink);
+    border: 4px solid var(--choco);
+    box-shadow: 0 4px 0 var(--choco);
+    transition: transform 0.2s var(--bounce);
+  }
+  input[type='range']::-moz-range-thumb {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--pink);
+    border: 4px solid var(--choco);
+  }
+  input[type='range']:active::-webkit-slider-thumb {
+    transform: scale(1.2);
+  }
+  .total {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 56px;
+    color: var(--choco);
+    line-height: 1;
+  }
+  .total [data-total] {
+    display: inline-block;
+  }
+  .total [data-total].bump {
+    animation: bump 0.35s var(--bounce);
+  }
+  @keyframes bump {
+    40% { transform: scale(1.12) rotate(-2deg); }
+  }
+  .tax {
+    font-size: 20px;
+    color: var(--choco-text);
+  }
+  .fine {
+    font-size: 16px;
+  }
+  .sub {
+    text-align: center;
+    font-size: 34px;
+    margin-bottom: 36px;
+  }
+</style>

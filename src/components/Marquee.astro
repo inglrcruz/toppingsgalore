@@ -1,0 +1,63 @@
+---
+const items = [
+  'Helado soft',
+  'Chocolate',
+  'Chispas de colores',
+  'Fresas',
+  'Galleta',
+  'Caramelo',
+  'Barquillas',
+  'Malteadas',
+  'Toppings sin límite',
+];
+const loop = [...items, ...items];
+---
+
+<div class="marquee" aria-label={items.join(', ')}>
+  <div class="track" aria-hidden="true">
+    {loop.map((i) => (
+      <span class="item">
+        {i}
+        <span class="dot" />
+      </span>
+    ))}
+  </div>
+</div>
+
+<style>
+  .marquee {
+    background: var(--choco);
+    color: #fff;
+    padding: 18px 0;
+    overflow: hidden;
+  }
+  .track {
+    display: flex;
+    gap: 40px;
+    width: max-content;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 26px;
+    white-space: nowrap;
+    animation: marquee 26s linear infinite;
+  }
+  .marquee:hover .track {
+    animation-play-state: paused;
+  }
+  .item {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+  }
+  .dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--pink);
+  }
+  .item:nth-child(3n) .dot { background: var(--cyan); }
+  .item:nth-child(3n + 1) .dot { background: var(--yellow); }
+  @keyframes marquee {
+    to { transform: translateX(-50%); }
+  }
+</style>

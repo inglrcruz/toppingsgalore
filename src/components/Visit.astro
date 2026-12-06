@@ -1,0 +1,124 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.png';
+
+import { negocio, whatsappLink } from '../data/negocio';
+
+const info = {
+  address: negocio.direccion,
+  hours: negocio.horarios,
+  instagram: negocio.instagram,
+  instagramUrl: negocio.instagramUrl,
+  mapsUrl: negocio.mapsUrl || '#visitanos',
+};
+---
+
+<section id="visitanos" class="section visit">
+  <div class="inner container">
+    <div class="copy reveal">
+      <h2>Te esperamos con la cuchara lista</h2>
+      <ul>
+        <li>
+          <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"></path><circle cx="12" cy="9" r="2.5"></circle></svg>
+          {info.address}
+        </li>
+        <li>
+          <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+          <span class="hours">
+            {info.hours.map((h) => (
+              <span><strong>{h.dias}:</strong> {h.horas}</span>
+            ))}
+          </span>
+        </li>
+        <li>
+          <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r="1"></circle></svg>
+          {info.instagramUrl ? <a href={info.instagramUrl} target="_blank" rel="noopener">{info.instagram}</a> : info.instagram}
+        </li>
+      </ul>
+      <div class="btns">
+        <a href={info.mapsUrl} class="btn btn--choco" {...(negocio.mapsUrl ? { target: '_blank', rel: 'noopener' } : {})}>Cómo llegar</a>
+        {negocio.whatsapp && (
+          <a href={whatsappLink('¡Hola Toppings Galore!')} class="btn btn--white" target="_blank" rel="noopener">Escríbenos</a>
+        )}
+      </div>
+    </div>
+    <div class="art reveal">
+      <div class="frame wobble">
+        <Image src={logo} alt="" widths={[320, 640]} sizes="320px" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .visit {
+    background: var(--cyan);
+    border-top: 4px solid var(--choco);
+  }
+  .inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 40px;
+  }
+  .copy {
+    flex: 1 1 420px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+  h2 {
+    font-size: clamp(40px, 5vw, 64px);
+    font-weight: 700;
+    line-height: 1;
+    color: var(--choco-dark);
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--choco-dark);
+  }
+  li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .hours {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .hours strong {
+    font-weight: 800;
+  }
+  .btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .art {
+    flex: 1 1 360px;
+    display: flex;
+    justify-content: center;
+  }
+  .frame {
+    max-width: 380px;
+    padding: 28px;
+    background: #fff;
+    border: 4px solid var(--choco);
+    border-radius: 40px;
+    box-shadow: 0 10px 0 var(--choco);
+  }
+  .frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>

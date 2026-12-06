@@ -1,0 +1,266 @@
+---
+import { extras } from '../data/negocio';
+
+const byId = Object.fromEntries(extras.map((e) => [e.id, e]));
+const cono = byId.barquilla;
+const malteada = byId.malteada;
+---
+
+<section id="antojos" class="section extras">
+  <div class="sprinkles" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+  <div class="container">
+    <h2 class="section-title reveal">Y también…</h2>
+    <p class="section-lead reveal">Porque el helado soft no solo va en vaso.</p>
+
+    <div class="cards">
+      {cono && (
+        <article class="card reveal">
+          <div class="art cone-art" aria-hidden="true">
+            <div class="cone-swirl">
+              <span class="c1"></span><span class="c2"></span><span class="c3"></span>
+              <i class="sp sp1"></i><i class="sp sp2"></i><i class="sp sp3"></i><i class="sp sp4"></i>
+            </div>
+            <div class="cone"></div>
+          </div>
+          <div class="body">
+            <h3>{cono.name}</h3>
+            <p>{cono.text}</p>
+            {cono.price && <p class="price">{cono.price}</p>}
+          </div>
+        </article>
+      )}
+
+      {malteada && (
+        <article class="card reveal" style="transition-delay:.15s">
+          <div class="art shake-art" aria-hidden="true">
+            <div class="straw"></div>
+            <div class="cream">
+              <span class="cherry"></span>
+            </div>
+            <div class="glass">
+              <span class="b b1"></span><span class="b b2"></span><span class="b b3"></span>
+            </div>
+            <div class="foot"></div>
+          </div>
+          <div class="body">
+            <h3>{malteada.name}</h3>
+            <p>{malteada.text}</p>
+            {malteada.price && <p class="price">{malteada.price}</p>}
+          </div>
+        </article>
+      )}
+    </div>
+  </div>
+</section>
+
+<style>
+  .extras {
+    position: relative;
+    background: var(--choco);
+    overflow: hidden;
+  }
+  .extras :global(.section-title) {
+    color: #fff;
+  }
+  .extras :global(.section-lead) {
+    color: var(--pink-soft);
+  }
+  .sprinkles span {
+    position: absolute;
+    width: 30px;
+    height: 10px;
+    border-radius: 6px;
+    animation: drift 3.4s ease-in-out infinite alternate;
+  }
+  .sprinkles span:nth-child(1) { left: 5%; top: 12%; background: var(--pink); }
+  .sprinkles span:nth-child(2) { left: 90%; top: 18%; background: var(--cyan); animation-delay: .5s; }
+  .sprinkles span:nth-child(3) { left: 12%; top: 78%; background: var(--yellow); animation-delay: 1s; }
+  .sprinkles span:nth-child(4) { left: 84%; top: 70%; background: #7bd389; animation-delay: 1.4s; }
+  .sprinkles span:nth-child(5) { left: 48%; top: 6%; background: #fff; animation-delay: .8s; }
+  .sprinkles span:nth-child(6) { left: 52%; top: 92%; background: var(--pink); animation-delay: 1.8s; }
+
+  .cards {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 32px;
+  }
+  .card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 24px;
+    padding: 32px;
+    background: #fff;
+    border: 4px solid var(--choco-dark);
+    border-radius: 36px;
+    box-shadow: 0 10px 0 var(--choco-dark);
+  }
+  .card.is-visible:hover {
+    transform: translateY(-8px) rotate(-1deg);
+    transition-delay: 0s !important;
+  }
+  .card:nth-child(2) {
+    background: var(--cyan);
+  }
+  .body {
+    flex: 1 1 200px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  h3 {
+    font-size: 34px;
+    font-weight: 700;
+  }
+  .body p {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--choco-text);
+  }
+  .card:nth-child(2) .body p {
+    color: var(--choco-dark);
+    font-weight: 600;
+  }
+  .body .price {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 30px;
+    color: var(--pink-ink);
+  }
+  .card:nth-child(2) .body .price {
+    color: var(--choco);
+  }
+
+  .art {
+    flex: 0 0 150px;
+    height: 240px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    position: relative;
+  }
+  .card:hover .art {
+    animation: wobble 0.8s ease-in-out infinite;
+  }
+
+  /* Barquilla */
+  .cone-swirl {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: -10px;
+    z-index: 1;
+    animation: float 4s ease-in-out infinite;
+  }
+  .cone-swirl span {
+    display: block;
+    background: #fff6e0;
+    border: 4px solid var(--choco);
+    border-bottom: none;
+  }
+  .c1 { width: 44px; height: 38px; border-radius: 50% 50% 40% 40%; }
+  .c2 { width: 92px; height: 42px; border-radius: 40px 40px 20px 20px; margin-top: -6px; }
+  .c3 { width: 130px; height: 44px; border-radius: 50px 50px 14px 14px; margin-top: -6px; }
+  .sp {
+    position: absolute;
+    width: 14px;
+    height: 5px;
+    border-radius: 3px;
+  }
+  .sp1 { left: 30%; top: 30%; background: var(--pink); rotate: 30deg; }
+  .sp2 { left: 58%; top: 50%; background: var(--cyan); rotate: -20deg; }
+  .sp3 { left: 22%; top: 70%; background: var(--yellow); rotate: 60deg; }
+  .sp4 { left: 66%; top: 78%; background: #7bd389; rotate: 10deg; }
+  .cone {
+    width: 120px;
+    height: 120px;
+    background:
+      repeating-linear-gradient(45deg, transparent 0 14px, rgb(112 35 20 / 0.45) 14px 17px),
+      repeating-linear-gradient(-45deg, transparent 0 14px, rgb(112 35 20 / 0.45) 14px 17px),
+      #e8b26a;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    border-top: 4px solid var(--choco);
+  }
+
+  /* Malteada */
+  .straw {
+    position: absolute;
+    top: 0;
+    left: 58%;
+    width: 14px;
+    height: 110px;
+    border: 3px solid var(--choco);
+    border-radius: 6px;
+    background: repeating-linear-gradient(-30deg, var(--pink) 0 10px, #fff 10px 20px);
+    rotate: 14deg;
+    transform-origin: bottom;
+    animation: wobble 2.8s ease-in-out infinite;
+  }
+  .cream {
+    position: relative;
+    width: 130px;
+    height: 46px;
+    background: #fff;
+    border: 4px solid var(--choco);
+    border-bottom: none;
+    border-radius: 60px 60px 10px 10px;
+    margin-bottom: -4px;
+    z-index: 1;
+  }
+  .cherry {
+    position: absolute;
+    left: 50%;
+    top: -22px;
+    width: 26px;
+    height: 26px;
+    translate: -50% 0;
+    border-radius: 50%;
+    background: #e63946;
+    border: 3px solid var(--choco);
+    animation: float 2.4s ease-in-out infinite;
+  }
+  .glass {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    background: var(--pink-soft);
+    border: 4px solid var(--choco);
+    clip-path: polygon(0 0, 100% 0, 82% 100%, 18% 100%);
+    overflow: hidden;
+  }
+  .glass::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 0 0;
+    background: repeating-linear-gradient(90deg, transparent 0 18px, rgb(252 36 142 / 0.25) 18px 30px);
+  }
+  .b {
+    position: absolute;
+    bottom: -12px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #fff;
+    border: 2px solid var(--choco);
+    animation: rise 2.6s ease-in infinite;
+  }
+  .b1 { left: 30%; }
+  .b2 { left: 55%; animation-delay: .9s; width: 7px; height: 7px; }
+  .b3 { left: 70%; animation-delay: 1.7s; }
+  @keyframes rise {
+    to { transform: translateY(-130px); opacity: 0; }
+  }
+  .foot {
+    width: 70px;
+    height: 14px;
+    background: var(--choco);
+    border-radius: 0 0 14px 14px;
+  }
+</style>

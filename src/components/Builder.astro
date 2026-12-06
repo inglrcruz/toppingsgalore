@@ -1,0 +1,440 @@
+---
+import { sabores, toppings, tamanos, negocio, whatsappLink } from '../data/negocio';
+
+const defaultSize = 'clasico';
+const defaultFlavor = 'vainilla';
+const defaultToppings = ['chocolate', 'chispas', 'fresa'];
+const hasWhatsapp = Boolean(negocio.whatsapp);
+---
+
+<section id="arma" class="section builder">
+  <div class="container">
+    <h2 class="section-title reveal">Arma tu vaso</h2>
+    <p class="section-lead reveal">
+      Juega un poco: elige tamaño, sabor y toca los toppings para verlos caer sobre tu helado.
+    </p>
+
+    <div class="layout reveal" data-builder data-wa={negocio.whatsapp}>
+      <div class="stage" data-stage>
+        <div class="bubbles" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <div class="cup-wrap" data-cup>
+          <div class="chips" data-chips aria-hidden="true"></div>
+          <div class="swirl" data-swirl style={`--swirl:${sabores[0].color}`}>
+            <span class="s1"></span>
+            <span class="s2"></span>
+            <span class="s3"></span>
+          </div>
+          <div class="cup"></div>
+        </div>
+        <p class="summary" data-summary aria-live="polite"></p>
+      </div>
+
+      <div class="controls">
+        <fieldset>
+          <legend>1. Elige tu tamaño</legend>
+          <div class="row">
+            {tamanos.map((t) => (
+              <button
+                type="button"
+                class="chip"
+                data-size={t.id}
+                data-label={t.name}
+                data-scale={t.scale}
+                aria-pressed={t.id === defaultSize ? 'true' : 'false'}
+              >
+                {t.name}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>2. Elige tu sabor</legend>
+          <div class="row">
+            {sabores.map((f) => (
+              <button
+                type="button"
+                class="chip"
+                data-flavor={f.id}
+                data-color={f.color}
+                data-label={f.label}
+                aria-pressed={f.id === defaultFlavor ? 'true' : 'false'}
+              >
+                <span class="dot" style={`background:${f.color}`} aria-hidden="true" />
+                {f.label}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>3. Agrega toppings</legend>
+          <div class="grid">
+            {toppings.map((t) => (
+              <button
+                type="button"
+                class="chip"
+                data-topping={t.id}
+                data-short={t.short}
+                data-label={t.label}
+                data-color={t.color}
+                data-ink={t.ink}
+                aria-pressed={defaultToppings.includes(t.id) ? 'true' : 'false'}
+              >
+                <span class="sq" style={`background:${t.color}`} aria-hidden="true" />
+                {t.label}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+
+        <div class="row actions">
+          <button type="button" class="btn btn--pink" data-random>
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"></rect><circle cx="8.5" cy="8.5" r="1" fill="currentColor"></circle><circle cx="15.5" cy="15.5" r="1" fill="currentColor"></circle><circle cx="12" cy="12" r="1" fill="currentColor"></circle></svg>
+            Sorpréndeme
+          </button>
+          <button type="button" class="btn btn--white" data-reset>Empezar de nuevo</button>
+        </div>
+
+        <a
+          href={whatsappLink('Hola, quiero un vaso de Toppings Galore')}
+          class="btn btn--choco order"
+          data-order
+          {...(hasWhatsapp ? { target: '_blank', rel: 'noopener' } : {})}
+        >
+          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3z"></path><path d="M9 10c.5 2 2 3.5 4 4l1.2-1.2 2 1-.5 1.7c-3.5 0-7-3.5-7-7l1.7-.5 1 2z"></path></svg>
+          {hasWhatsapp ? 'Pedir este vaso por WhatsApp' : '¡Lo quiero! Ven por él'}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .builder {
+    background: var(--cream);
+  }
+  .layout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px;
+    align-items: stretch;
+  }
+  .stage {
+    flex: 1 1 360px;
+    min-height: 560px;
+    position: relative;
+    background: var(--cyan);
+    border: 4px solid var(--choco);
+    border-radius: 40px;
+    box-shadow: 0 10px 0 var(--choco);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 40px 24px;
+    overflow: hidden;
+  }
+  @media (min-width: 900px) {
+    .stage {
+      position: sticky;
+      top: 110px;
+      align-self: flex-start;
+    }
+  }
+  .bubbles span {
+    position: absolute;
+    bottom: -40px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.45);
+    animation: bubble 7s linear infinite;
+  }
+  .bubbles span:nth-child(1) { left: 12%; }
+  .bubbles span:nth-child(2) { left: 30%; width: 14px; height: 14px; animation-delay: 2s; }
+  .bubbles span:nth-child(3) { left: 72%; animation-delay: 3.5s; }
+  .bubbles span:nth-child(4) { left: 88%; width: 18px; height: 18px; animation-delay: 5s; }
+  @keyframes bubble {
+    to { transform: translateY(-640px); opacity: 0; }
+  }
+  .cup-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform-origin: bottom center;
+    transition: transform 0.5s var(--bounce);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-content: flex-end;
+    gap: 8px;
+    max-width: 260px;
+    min-height: 70px;
+    margin-bottom: -18px;
+    position: relative;
+    z-index: 2;
+  }
+  .chips :global(.t) {
+    display: inline-block;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 14px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 2px solid var(--choco);
+    animation: drop 0.6s var(--bounce) both;
+  }
+  @keyframes drop {
+    from { transform: translateY(-260px) rotate(30deg); opacity: 0; }
+    60% { opacity: 1; }
+  }
+  .swirl {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform-origin: bottom center;
+    animation: breathe 2.2s ease-in-out infinite;
+  }
+  .swirl span {
+    display: block;
+    background: var(--swirl);
+    border: 4px solid var(--choco);
+    border-bottom: none;
+    transition: background 0.5s ease;
+  }
+  .s1 { width: 70px; height: 54px; border-radius: 50% 50% 40% 40%; }
+  .s2 { width: 150px; height: 60px; border-radius: 60px 60px 30px 30px; margin-top: -6px; }
+  .s3 { width: 220px; height: 64px; border-radius: 70px 70px 20px 20px; margin-top: -6px; }
+  @keyframes breathe {
+    0%, 100% { transform: scaleY(1); }
+    50% { transform: scaleY(1.05); }
+  }
+  .swirl.squish {
+    animation: squish 0.5s var(--bounce);
+  }
+  @keyframes squish {
+    40% { transform: scale(1.15, 0.85); }
+  }
+  .cup {
+    width: 250px;
+    height: 170px;
+    border: 4px solid var(--choco);
+    border-radius: 10px 10px 40px 40px;
+    background: repeating-linear-gradient(90deg, var(--pink) 0 26px, #fff 26px 52px);
+    clip-path: polygon(0 0, 100% 0, 88% 100%, 12% 100%);
+  }
+  .summary {
+    position: relative;
+    margin: 20px 0 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 22px;
+    text-align: center;
+    color: var(--choco-dark);
+  }
+  .controls {
+    flex: 1.3 1 420px;
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+  }
+  fieldset {
+    border: none;
+    margin: 0;
+    padding: 0;
+  }
+  legend {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 26px;
+    color: var(--choco);
+    padding: 0;
+    margin-bottom: 14px;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+  }
+  .chip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 52px;
+    padding: 12px 18px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 18px;
+    color: var(--choco);
+    background: #fff;
+    border: 3px solid var(--choco);
+    border-radius: 999px;
+    box-shadow: 0 5px 0 var(--choco);
+    cursor: pointer;
+    transition: transform 0.2s var(--bounce), box-shadow 0.2s, background 0.2s;
+  }
+  .chip:hover {
+    transform: translateY(-3px) rotate(-1deg);
+  }
+  .chip[data-flavor][aria-pressed='true'],
+  .chip[data-size][aria-pressed='true'] {
+    background: var(--choco);
+    color: #fff;
+    box-shadow: 0 5px 0 var(--choco-dark);
+  }
+  .chip[data-topping][aria-pressed='true'] {
+    background: var(--pink-soft);
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 var(--choco);
+  }
+  .dot {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+  }
+  .sq {
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+    border: 2px solid var(--choco);
+    transition: transform 0.3s var(--bounce);
+  }
+  .chip[aria-pressed='true'] .sq {
+    transform: rotate(45deg);
+  }
+  .actions .btn {
+    font-size: 18px;
+  }
+  .order {
+    align-self: stretch;
+    font-size: 21px;
+    min-height: 64px;
+  }
+</style>
+
+<script>
+  import { burstFrom } from '../scripts/sprinkles';
+
+  const root = document.querySelector<HTMLElement>('[data-builder]');
+  if (root) {
+    const $ = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+    const $$ = (s: string) => [...root.querySelectorAll<HTMLButtonElement>(s)];
+
+    const swirl = $<HTMLElement>('[data-swirl]');
+    const cup = $<HTMLElement>('[data-cup]');
+    const chips = $<HTMLElement>('[data-chips]');
+    const summary = $<HTMLElement>('[data-summary]');
+    const order = $<HTMLAnchorElement>('[data-order]');
+    const sizeBtns = $$('[data-size]');
+    const flavorBtns = $$('[data-flavor]');
+    const toppingBtns = $$('[data-topping]');
+    const wa = root.dataset.wa;
+
+    const isOn = (b: HTMLButtonElement) => b.getAttribute('aria-pressed') === 'true';
+    const press = (b: HTMLButtonElement, on: boolean) => b.setAttribute('aria-pressed', String(on));
+    const pickOne = (group: HTMLButtonElement[], chosen: HTMLButtonElement) =>
+      group.forEach((x) => press(x, x === chosen));
+
+    const squish = () => {
+      swirl.classList.remove('squish');
+      void swirl.offsetWidth;
+      swirl.classList.add('squish');
+    };
+
+    const render = (animateIds: string[] = []) => {
+      const size = sizeBtns.find(isOn) ?? sizeBtns[0];
+      const flavor = flavorBtns.find(isOn) ?? flavorBtns[0];
+      const on = toppingBtns.filter(isOn);
+
+      cup.style.transform = `scale(${size.dataset.scale})`;
+      swirl.style.setProperty('--swirl', flavor.dataset.color!);
+
+      chips.replaceChildren(
+        ...on.map((b, i) => {
+          const s = document.createElement('span');
+          s.className = 't';
+          s.textContent = b.dataset.short!;
+          s.style.background = b.dataset.color!;
+          s.style.color = b.dataset.ink!;
+          s.style.rotate = `${(i % 2 ? 1 : -1) * (4 + (i % 3) * 3)}deg`;
+          const idx = animateIds.indexOf(b.dataset.topping!);
+          if (idx === -1) s.style.animation = 'none';
+          else s.style.animationDelay = `${idx * 0.08}s`;
+          return s;
+        })
+      );
+
+      const n = on.length;
+      summary.textContent =
+        `${size.dataset.label} de ${flavor.dataset.label.toLowerCase()}` +
+        (n === 0 ? ' sin toppings (¿en serio?)' : ` con ${n} ${n === 1 ? 'topping' : 'toppings'}`);
+
+      if (wa) {
+        const msg =
+          `¡Hola! Quiero un vaso ${size.dataset.label} de ${flavor.dataset.label.toLowerCase()}` +
+          (n ? ` con: ${on.map((b) => b.dataset.label!.toLowerCase()).join(', ')}.` : ' sin toppings.');
+        order.href = `https://wa.me/${wa}?text=${encodeURIComponent(msg)}`;
+      }
+    };
+
+    sizeBtns.forEach((b) =>
+      b.addEventListener('click', () => {
+        pickOne(sizeBtns, b);
+        squish();
+        render();
+      })
+    );
+
+    flavorBtns.forEach((b) =>
+      b.addEventListener('click', () => {
+        pickOne(flavorBtns, b);
+        squish();
+        render();
+      })
+    );
+
+    toppingBtns.forEach((b) =>
+      b.addEventListener('click', () => {
+        const next = !isOn(b);
+        press(b, next);
+        squish();
+        render(next ? [b.dataset.topping!] : []);
+        if (next) burstFrom(b, 10);
+      })
+    );
+
+    $('[data-reset]').addEventListener('click', () => {
+      pickOne(sizeBtns, sizeBtns[1] ?? sizeBtns[0]);
+      pickOne(flavorBtns, flavorBtns[0]);
+      toppingBtns.forEach((x) => press(x, false));
+      squish();
+      render();
+    });
+
+    $('[data-random]').addEventListener('click', () => {
+      const rand = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
+      pickOne(sizeBtns, rand(sizeBtns));
+      pickOne(flavorBtns, rand(flavorBtns));
+      const shuffled = [...toppingBtns].sort(() => Math.random() - 0.5);
+      const count = 2 + Math.floor(Math.random() * 3);
+      const picked = shuffled.slice(0, count);
+      toppingBtns.forEach((x) => press(x, picked.includes(x)));
+      squish();
+      render(picked.map((x) => x.dataset.topping!));
+      burstFrom(cup, 30);
+    });
+
+    render();
+  }
+</script>
