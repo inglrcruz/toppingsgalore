@@ -1,9 +1,5 @@
 ---
-import { extras } from '../data/negocio';
-
-const byId = Object.fromEntries(extras.map((e) => [e.id, e]));
-const cono = byId.barquilla;
-const malteada = byId.malteada;
+import { barquillas, bebidas, formatoPrecio } from '../data/negocio';
 ---
 
 <section id="antojos" class="section extras">
@@ -12,45 +8,55 @@ const malteada = byId.malteada;
   </div>
   <div class="container">
     <h2 class="section-title reveal">Y también…</h2>
-    <p class="section-lead reveal">Porque el helado soft no solo va en vaso.</p>
+    <p class="section-lead reveal">Porque el helado suave no solo va en vaso.</p>
 
     <div class="cards">
-      {cono && (
-        <article class="card reveal">
-          <div class="art cone-art" aria-hidden="true">
-            <div class="cone-swirl">
-              <span class="c1"></span><span class="c2"></span><span class="c3"></span>
-              <i class="sp sp1"></i><i class="sp sp2"></i><i class="sp sp3"></i><i class="sp sp4"></i>
-            </div>
-            <div class="cone"></div>
+      <article class="card reveal">
+        <div class="art cone-art" aria-hidden="true">
+          <div class="cone-swirl">
+            <span class="c1"></span><span class="c2"></span><span class="c3"></span>
+            <i class="sp sp1"></i><i class="sp sp2"></i><i class="sp sp3"></i><i class="sp sp4"></i>
           </div>
-          <div class="body">
-            <h3>{cono.name}</h3>
-            <p>{cono.text}</p>
-            {cono.price && <p class="price">{cono.price}</p>}
-          </div>
-        </article>
-      )}
+          <div class="cone"></div>
+        </div>
+        <div class="body">
+          <h3>Barquillas</h3>
+          <ul class="items">
+            {barquillas.map((b) => (
+              <li>
+                <span class="name">{b.name}</span>
+                <span class="price">{formatoPrecio(b.price)}</span>
+                <span class="detail">{b.text}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </article>
 
-      {malteada && (
-        <article class="card reveal" style="transition-delay:.15s">
-          <div class="art shake-art" aria-hidden="true">
-            <div class="straw"></div>
-            <div class="cream">
-              <span class="cherry"></span>
-            </div>
-            <div class="glass">
-              <span class="b b1"></span><span class="b b2"></span><span class="b b3"></span>
-            </div>
-            <div class="foot"></div>
+      <article class="card reveal" style="transition-delay:.15s">
+        <div class="art shake-art" aria-hidden="true">
+          <div class="straw"></div>
+          <div class="cream">
+            <span class="cherry"></span>
           </div>
-          <div class="body">
-            <h3>{malteada.name}</h3>
-            <p>{malteada.text}</p>
-            {malteada.price && <p class="price">{malteada.price}</p>}
+          <div class="glass">
+            <span class="b b1"></span><span class="b b2"></span><span class="b b3"></span>
           </div>
-        </article>
-      )}
+          <div class="foot"></div>
+        </div>
+        <div class="body">
+          <h3>Bebidas</h3>
+          <ul class="items">
+            {bebidas.map((b) => (
+              <li>
+                <span class="name">{b.name}</span>
+                <span class="price">{formatoPrecio(b.price)}</span>
+                <span class="detail">{b.text}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </article>
     </div>
   </div>
 </section>
@@ -115,24 +121,47 @@ const malteada = byId.malteada;
     font-size: 34px;
     font-weight: 700;
   }
-  .body p {
+  .items {
+    list-style: none;
     margin: 0;
-    font-size: 18px;
-    line-height: 1.5;
-    color: var(--choco-text);
+    padding: 0;
+    display: flex;
+    flex-direction: column;
   }
-  .card:nth-child(2) .body p {
-    color: var(--choco-dark);
-    font-weight: 600;
+  .items li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0 12px;
+    padding: 12px 0;
+    border-bottom: 3px dotted var(--choco);
   }
-  .body .price {
+  .items li:last-child {
+    border-bottom: none;
+  }
+  .name {
     font-family: var(--font-display);
     font-weight: 700;
-    font-size: 30px;
-    color: var(--pink-ink);
-  }
-  .card:nth-child(2) .body .price {
+    font-size: 22px;
     color: var(--choco);
+  }
+  .price {
+    grid-row: span 2;
+    align-self: center;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 26px;
+    color: var(--pink-ink);
+    white-space: nowrap;
+  }
+  .detail {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--choco-text);
+  }
+  .card:nth-child(2) .price,
+  .card:nth-child(2) .detail {
+    color: var(--choco-dark);
   }
 
   .art {

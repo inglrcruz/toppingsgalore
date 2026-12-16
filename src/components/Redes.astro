@@ -1,0 +1,57 @@
+---
+// Botones de redes sociales. Solo aparecen las que tienen enlace en negocio.ts.
+import { negocio, whatsappLink } from '../data/negocio';
+
+const redes = [
+  {
+    nombre: 'Instagram',
+    texto: negocio.instagram,
+    url: negocio.instagramUrl,
+    icono: 'M8 3h8a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5zM12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8zM17.5 6.5h.01',
+  },
+  {
+    nombre: 'Facebook',
+    texto: 'Facebook',
+    url: negocio.facebookUrl,
+    icono: 'M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z',
+  },
+  {
+    nombre: 'TikTok',
+    texto: 'TikTok',
+    url: negocio.tiktokUrl,
+    icono: 'M21 7.917v4.034a9.948 9.948 0 0 1-5-1.951v4.5a6.5 6.5 0 1 1-8-6.326v4.326a2.5 2.5 0 1 0 4 2V3h4.083A6.005 6.005 0 0 0 21 7.917z',
+  },
+  {
+    nombre: 'WhatsApp',
+    texto: 'WhatsApp',
+    url: negocio.whatsapp && whatsappLink('¡Hola Toppings Galore!'),
+    icono: 'M21 11.5a8.4 8.4 0 0 1-12.3 7.5L3 21l2-5.7A8.4 8.4 0 1 1 21 11.5z',
+  },
+].filter((r) => r.url);
+---
+
+<ul class="redes">
+  {redes.map((r) => (
+    <li>
+      <a href={r.url} class="btn btn--white" target="_blank" rel="noopener" aria-label={r.texto === r.nombre ? r.nombre : `${r.nombre}: ${r.texto}`}>
+        <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d={r.icono}></path></svg>
+        {r.texto}
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .redes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .btn {
+    border-color: #000;
+    box-shadow: 0 6px 0 #000;
+  }
+</style>

@@ -2,10 +2,18 @@
 import { Image } from 'astro:assets';
 import logo from '../assets/logo.png';
 
+interface Props {
+  // En otras páginas (como la promo) los enlaces llevan a las secciones de la principal.
+  home?: boolean;
+}
+const { home = true } = Astro.props;
+const base = home ? '' : '/';
+
 const links = [
+  { href: '#sabores', label: 'Sabores' },
   { href: '#arma', label: 'Arma tu vaso' },
   { href: '#menu', label: 'Menú' },
-  { href: '#antojos', label: 'Barquillas y malteadas' },
+  { href: '#antojos', label: 'Barquillas y bebidas' },
   { href: '#como', label: 'Cómo funciona' },
 ];
 ---
@@ -13,7 +21,7 @@ const links = [
 <header class="header" data-header>
   <div class="progress" data-progress aria-hidden="true"></div>
   <nav class="nav container" aria-label="Principal">
-    <a href="#inicio" class="brand">
+    <a href={home ? '#inicio' : '/'} class="brand">
       <Image src={logo} alt="Toppings Galore — inicio" height={112} loading="eager" />
     </a>
 
@@ -29,8 +37,8 @@ const links = [
     </button>
 
     <div class="links" id="menu-principal" data-links>
-      {links.map((l) => <a href={l.href}>{l.label}</a>)}
-      <a href="#visitanos" class="btn btn--choco cta">Visítanos</a>
+      {links.map((l) => <a href={base + l.href}>{l.label}</a>)}
+      <a href={`${base}#visitanos`} class="btn btn--choco cta">Visítanos</a>
     </div>
   </nav>
 </header>

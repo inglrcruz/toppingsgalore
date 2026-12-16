@@ -1,9 +1,9 @@
 ---
-import { precio, formatoPrecio } from '../data/negocio';
+import { precio, formatoPrecio, sabores } from '../data/negocio';
 
 const steps = [
-  { title: 'Elige tu vaso', text: 'Mini, Clásico o Galore. Tú decides qué tanto antojo traes.', bg: 'var(--pink)', ink: '#fff' },
-  { title: 'Escoge tu sabor', text: 'Servimos el helado soft al momento, en una espiral bien alta.', bg: 'var(--cyan)', ink: 'var(--choco-dark)' },
+  { title: 'Elige tu vaso', text: 'De 8 oz o de 12 oz. Tú decides qué tanto antojo traes.', bg: 'var(--pink)', ink: '#fff' },
+  { title: 'Escoge tu sabor', text: `${sabores.length} sabores, a base de leche o de agua. Lo servimos al momento, en una espiral bien alta.`, bg: 'var(--cyan)', ink: 'var(--choco-dark)' },
   { title: 'Cúbrelo de toppings', text: 'Chocolate, fresas, chispas, galleta y mucho más. ¡A tu manera!', bg: 'var(--yellow)', ink: 'var(--choco-dark)' },
   { title: 'Pesa y disfruta', text: `Pagas por peso: ${formatoPrecio(precio.porOz)} la onza (${precio.nota}).`, bg: '#7bd389', ink: 'var(--choco-dark)' },
 ];

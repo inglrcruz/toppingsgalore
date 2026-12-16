@@ -1,7 +1,8 @@
 ---
-import { sabores, toppings, tamanos, negocio, whatsappLink } from '../data/negocio';
+import { sabores, toppings, tamanos, mermeladas, negocio, whatsappLink } from '../data/negocio';
+import ToppingArt from './ToppingArt.astro';
 
-const defaultSize = 'clasico';
+const defaultSize = tamanos.find((t) => t.featured)?.id ?? tamanos[0].id;
 const defaultFlavor = 'vainilla';
 const defaultToppings = ['chocolate', 'chispas', 'fresa'];
 const hasWhatsapp = Boolean(negocio.whatsapp);
@@ -14,19 +15,27 @@ const hasWhatsapp = Boolean(negocio.whatsapp);
       Juega un poco: elige tamaño, sabor y toca los toppings para verlos caer sobre tu helado.
     </p>
 
-    <div class="layout reveal" data-builder data-wa={negocio.whatsapp}>
+    <div class="layout reveal" data-builder data-wa={negocio.whatsapp} data-default-size={defaultSize}>
       <div class="stage" data-stage>
         <div class="bubbles" aria-hidden="true">
           <span></span><span></span><span></span><span></span>
         </div>
         <div class="cup-wrap" data-cup>
-          <div class="chips" data-chips aria-hidden="true"></div>
+          <ToppingArt ids={toppings.map((t) => t.id)} />
           <div class="swirl" data-swirl style={`--swirl:${sabores[0].color}`}>
             <span class="s1"></span>
             <span class="s2"></span>
             <span class="s3"></span>
+            <svg class="drizzle" data-drizzle viewBox="0 0 220 166" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path class="line" pathLength="1" d="M96 14C104 6 124 8 130 18C138 32 92 40 72 52C60 60 120 54 150 60C176 66 180 78 160 92C140 104 60 96 34 108C14 118 60 122 110 118C170 114 206 116 200 132" stroke="var(--choco)" stroke-width="15"></path>
+              <path class="drips" d="M72 52v12M118 57v10M150 60v14M34 108v13M80 117v10M110 118v15M170 116v11" stroke="var(--choco)" stroke-width="13"></path>
+              <path class="line" pathLength="1" d="M96 14C104 6 124 8 130 18C138 32 92 40 72 52C60 60 120 54 150 60C176 66 180 78 160 92C140 104 60 96 34 108C14 118 60 122 110 118C170 114 206 116 200 132" stroke="var(--sauce)" stroke-width="9"></path>
+              <path class="drips" d="M72 52v12M118 57v10M150 60v14M34 108v13M80 117v10M110 118v15M170 116v11" stroke="var(--sauce)" stroke-width="7"></path>
+              <path class="shine" pathLength="1" d="M100 11c8-4 18-2 24 4M84 50c20-6 44-4 60 0" stroke="#fff" stroke-width="2.5" opacity="0.6"></path>
+            </svg>
+            <div class="chips" data-chips aria-hidden="true"></div>
           </div>
-          <div class="cup"></div>
+          <div class="cup-shell"><div class="cup"></div></div>
         </div>
         <p class="summary" data-summary aria-live="polite"></p>
       </div>
@@ -52,7 +61,7 @@ const hasWhatsapp = Boolean(negocio.whatsapp);
 
         <fieldset>
           <legend>2. Elige tu sabor</legend>
-          <div class="row">
+          <div class="grid">
             {sabores.map((f) => (
               <button
                 type="button"
@@ -70,7 +79,30 @@ const hasWhatsapp = Boolean(negocio.whatsapp);
         </fieldset>
 
         <fieldset>
-          <legend>3. Agrega toppings</legend>
+          <legend>3. Ponle mermelada</legend>
+          <div class="grid">
+            <button type="button" class="chip" data-sauce="" data-label="" aria-pressed="true">
+              <span class="dot dot--none" aria-hidden="true" />
+              Sin mermelada
+            </button>
+            {mermeladas.map((m) => (
+              <button
+                type="button"
+                class="chip"
+                data-sauce={m.id}
+                data-color={m.color}
+                data-label={m.label}
+                aria-pressed="false"
+              >
+                <span class="dot" style={`background:${m.color}`} aria-hidden="true" />
+                {m.label}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>4. Agrega toppings</legend>
           <div class="grid">
             {toppings.map((t) => (
               <button
@@ -167,33 +199,127 @@ const hasWhatsapp = Boolean(negocio.whatsapp);
     transform-origin: bottom center;
     transition: transform 0.5s var(--bounce);
   }
+  /* Mermelada: se derrama en espiral y luego gotea */
+  .drizzle {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+    display: none;
+  }
+  .drizzle.on {
+    display: block;
+  }
+  .drizzle .line,
+  .drizzle .shine {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+  .drizzle.pour .line,
+  .drizzle.pour .shine {
+    animation: pour 1.1s cubic-bezier(0.45, 0, 0.6, 1) both;
+  }
+  .drizzle.pour .drips {
+    animation: drip 0.7s 0.9s ease-in both;
+  }
+  @keyframes pour {
+    from { stroke-dashoffset: 1; }
+  }
+  @keyframes drip {
+    from { stroke-dasharray: 0 40; }
+    to { stroke-dasharray: 40 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .drizzle.pour .line,
+    .drizzle.pour .shine,
+    .drizzle.pour .drips {
+      animation: none;
+    }
+  }
+  .dot--none {
+    background: repeating-linear-gradient(45deg, #fff 0 4px, var(--pink-soft) 4px 8px);
+  }
+  .chip[data-sauce][aria-pressed='true'] {
+    background: var(--choco);
+    color: #fff;
+    box-shadow: 0 5px 0 var(--choco-dark);
+  }
+
+  /* Capa sobre el helado: cada topping cae en su propio lugar de la espiral */
   .chips {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-content: flex-end;
-    gap: 8px;
-    max-width: 260px;
-    min-height: 70px;
-    margin-bottom: -18px;
-    position: relative;
-    z-index: 2;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
   }
   .chips :global(.t) {
-    display: inline-block;
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 14px;
-    padding: 5px 12px;
-    border-radius: 999px;
-    border: 2px solid var(--choco);
-    animation: drop 0.6s var(--bounce) both;
+    position: absolute;
+    width: var(--size, 44px);
+    height: var(--size, 44px);
+    transform-origin: 50% 85%;
+    transform: rotate(var(--r, 0deg));
+    filter: drop-shadow(0 3px 0 rgb(112 35 20 / 0.25));
   }
-  @keyframes drop {
-    from { transform: translateY(-260px) rotate(30deg); opacity: 0; }
-    60% { opacity: 1; }
+  .chips :global(.t svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  /* Cae con gravedad, girando; se aplasta al tocar el helado y rebota un poco */
+  .chips :global(.t.falling) {
+    animation: fall 0.9s both;
+  }
+  @keyframes fall {
+    0% {
+      transform: translate(var(--dx, 0px), -340px) rotate(calc(var(--r, 0deg) - var(--spin, 240deg)));
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.5, 0, 1, 0.6);
+    }
+    12% { opacity: 1; }
+    52% {
+      transform: translate(0, 0) rotate(var(--r, 0deg)) scale(1.28, 0.7);
+      animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+    }
+    68% {
+      transform: translate(0, -16px) rotate(var(--r, 0deg)) scale(0.92, 1.1);
+      animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.5);
+    }
+    80% { transform: translate(0, 0) rotate(var(--r, 0deg)) scale(1.1, 0.88); }
+    90% { transform: translate(0, -3px) rotate(var(--r, 0deg)) scale(0.98, 1.03); }
+    100% { transform: translate(0, 0) rotate(var(--r, 0deg)) scale(1); }
+  }
+  /* Al quitarlo, salta fuera del helado */
+  .chips :global(.t.out) {
+    animation: pop-out 0.4s ease-in forwards;
+  }
+  @keyframes pop-out {
+    30% { transform: translate(0, -18px) rotate(var(--r, 0deg)) scale(1.15); }
+    100% { transform: translate(var(--dx, 0px), -60px) rotate(calc(var(--r, 0deg) + 90deg)) scale(0); opacity: 0; }
+  }
+  /* Hundimiento donde cae: una gotita de helado salpica */
+  .chips :global(.splat) {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--swirl);
+    border: 2px solid var(--choco);
+    animation: splat 0.5s ease-out forwards;
+  }
+  @keyframes splat {
+    from { transform: translate(0, 0) scale(1); opacity: 1; }
+    to { transform: translate(var(--sx), var(--sy)) scale(0.3); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .chips :global(.t.falling),
+    .chips :global(.t.out),
+    .chips :global(.splat) {
+      animation: none;
+    }
   }
   .swirl {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -220,12 +346,16 @@ const hasWhatsapp = Boolean(negocio.whatsapp);
   @keyframes squish {
     40% { transform: scale(1.15, 0.85); }
   }
+  /* Contorno en los lados inclinados (el clip-path corta el borde) */
+  .cup-shell {
+    filter: drop-shadow(4px 0 0 var(--choco)) drop-shadow(-4px 0 0 var(--choco));
+  }
   .cup {
     width: 250px;
     height: 170px;
     border: 4px solid var(--choco);
     border-radius: 10px 10px 40px 40px;
-    background: repeating-linear-gradient(90deg, var(--pink) 0 26px, #fff 26px 52px);
+    background: repeating-linear-gradient(90deg, var(--cyan) 0 22px, #fff 22px 44px, var(--pink) 44px 66px, #fff 66px 88px);
     clip-path: polygon(0 0, 100% 0, 88% 100%, 12% 100%);
   }
   .summary {
@@ -339,6 +469,8 @@ const hasWhatsapp = Boolean(negocio.whatsapp);
     const sizeBtns = $$('[data-size]');
     const flavorBtns = $$('[data-flavor]');
     const toppingBtns = $$('[data-topping]');
+    const sauceBtns = $$('[data-sauce]');
+    const drizzle = $<SVGElement>('[data-drizzle]');
     const wa = root.dataset.wa;
 
     const isOn = (b: HTMLButtonElement) => b.getAttribute('aria-pressed') === 'true';
@@ -352,7 +484,79 @@ const hasWhatsapp = Boolean(negocio.whatsapp);
       swirl.classList.add('squish');
     };
 
-    const render = (animateIds: string[] = []) => {
+    // Lugares sobre la espiral (centro x, superficie y) dentro de una caja de 220 × 166 px.
+    const SPOTS = [
+      [110, 10], [88, 30], [132, 30], [110, 44],
+      [52, 70], [84, 62], [118, 58], [150, 66], [172, 86], [64, 96], [104, 90], [142, 96],
+      [20, 126], [54, 116], [92, 124], [128, 118], [164, 124], [200, 132],
+    ];
+    const LAND_AT = 0.52; // momento del aterrizaje dentro de la animación
+    const FALL_MS = 900;
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const placed = new Map<string, HTMLElement>();
+    const rnd = (min: number, max: number) => min + Math.random() * (max - min);
+
+    const splash = (x: number, y: number) => {
+      for (let i = 0; i < 4; i++) {
+        const d = document.createElement('span');
+        d.className = 'splat';
+        d.style.left = `${x - 4}px`;
+        d.style.top = `${y - 4}px`;
+        d.style.setProperty('--sx', `${rnd(-26, 26)}px`);
+        d.style.setProperty('--sy', `${rnd(-26, -6)}px`);
+        d.addEventListener('animationend', () => d.remove(), { once: true });
+        chips.append(d);
+      }
+    };
+
+    const syncToppings = (ids: string[], animate: boolean) => {
+      // Fuera los que ya no están
+      for (const [id, el] of placed) {
+        if (ids.includes(id)) continue;
+        placed.delete(id);
+        if (reduceMotion) { el.remove(); continue; }
+        el.classList.remove('falling');
+        el.classList.add('out');
+        el.addEventListener('animationend', () => el.remove(), { once: true });
+      }
+      // Nuevos: cada uno a un lugar libre al azar
+      let wave = 0;
+      ids.forEach((id) => {
+        if (placed.has(id)) return;
+        const used = new Set([...placed.values()].map((el) => Number(el.dataset.spot)));
+        const free = SPOTS.map((_, i) => i).filter((i) => !used.has(i));
+        const spot = free.length ? free[Math.floor(Math.random() * free.length)] : placed.size % SPOTS.length;
+        const [x, y] = SPOTS[spot];
+        const size = Math.round(rnd(36, 46));
+
+        const el = document.createElement('span');
+        el.className = 't';
+        el.dataset.spot = String(spot);
+        const art = root.querySelector<HTMLTemplateElement>(`template[data-art="${id}"]`);
+        if (art) el.append(art.content.cloneNode(true));
+        el.style.setProperty('--size', `${size}px`);
+        el.style.left = `${x - size / 2}px`;
+        el.style.top = `${y - size * 0.7}px`; // medio hundido en el helado
+        el.style.setProperty('--r', `${Math.round(rnd(-28, 28))}deg`);
+        el.style.setProperty('--dx', `${Math.round(rnd(-50, 50))}px`);
+        el.style.setProperty('--spin', `${Math.round(rnd(180, 420)) * (Math.random() < 0.5 ? -1 : 1)}deg`);
+
+        if (animate && !reduceMotion) {
+          const delay = wave * 140;
+          wave++;
+          el.style.animationDelay = `${delay}ms`;
+          el.classList.add('falling');
+          setTimeout(() => {
+            squish();
+            splash(x, y);
+          }, delay + FALL_MS * LAND_AT);
+        }
+        chips.append(el);
+        placed.set(id, el);
+      });
+    };
+
+    const render = (animate = false) => {
       const size = sizeBtns.find(isOn) ?? sizeBtns[0];
       const flavor = flavorBtns.find(isOn) ?? flavorBtns[0];
       const on = toppingBtns.filter(isOn);
@@ -360,30 +564,26 @@ const hasWhatsapp = Boolean(negocio.whatsapp);
       cup.style.transform = `scale(${size.dataset.scale})`;
       swirl.style.setProperty('--swirl', flavor.dataset.color!);
 
-      chips.replaceChildren(
-        ...on.map((b, i) => {
-          const s = document.createElement('span');
-          s.className = 't';
-          s.textContent = b.dataset.short!;
-          s.style.background = b.dataset.color!;
-          s.style.color = b.dataset.ink!;
-          s.style.rotate = `${(i % 2 ? 1 : -1) * (4 + (i % 3) * 3)}deg`;
-          const idx = animateIds.indexOf(b.dataset.topping!);
-          if (idx === -1) s.style.animation = 'none';
-          else s.style.animationDelay = `${idx * 0.08}s`;
-          return s;
-        })
-      );
+      syncToppings(on.map((b) => b.dataset.topping!), animate);
+
+      const sauce = sauceBtns.find(isOn) ?? sauceBtns[0];
+      const hasSauce = Boolean(sauce.dataset.sauce);
+      drizzle.classList.toggle('on', hasSauce);
+      if (hasSauce) drizzle.style.setProperty('--sauce', sauce.dataset.color!);
+      const conSauce = hasSauce ? `, con mermelada de ${sauce.dataset.label!.toLowerCase()}` : '';
+      const y = hasSauce ? ' y' : ' con';
 
       const n = on.length;
       summary.textContent =
-        `${size.dataset.label} de ${flavor.dataset.label.toLowerCase()}` +
-        (n === 0 ? ' sin toppings (¿en serio?)' : ` con ${n} ${n === 1 ? 'topping' : 'toppings'}`);
+        `Vaso de ${size.dataset.label} de ${flavor.dataset.label.toLowerCase()}${conSauce}` +
+        (n === 0
+          ? hasSauce ? ' y sin toppings' : ' sin toppings (¿en serio?)'
+          : `${y} ${n} ${n === 1 ? 'topping' : 'toppings'}`);
 
       if (wa) {
         const msg =
-          `¡Hola! Quiero un vaso ${size.dataset.label} de ${flavor.dataset.label.toLowerCase()}` +
-          (n ? ` con: ${on.map((b) => b.dataset.label!.toLowerCase()).join(', ')}.` : ' sin toppings.');
+          `¡Hola! Quiero un vaso ${size.dataset.label} de ${flavor.dataset.label.toLowerCase()}${conSauce}` +
+          (n ? `${y} estos toppings: ${on.map((b) => b.dataset.label!.toLowerCase()).join(', ')}.` : ' sin toppings.');
         order.href = `https://wa.me/${wa}?text=${encodeURIComponent(msg)}`;
       }
     };
@@ -404,20 +604,40 @@ const hasWhatsapp = Boolean(negocio.whatsapp);
       })
     );
 
+    const pour = () => {
+      drizzle.classList.remove('pour');
+      void drizzle.getBoundingClientRect();
+      drizzle.classList.add('pour');
+    };
+
+    sauceBtns.forEach((b) =>
+      b.addEventListener('click', () => {
+        pickOne(sauceBtns, b);
+        render();
+        if (b.dataset.sauce) {
+          pour();
+          setTimeout(squish, 1000);
+        } else {
+          squish();
+        }
+      })
+    );
+
     toppingBtns.forEach((b) =>
       b.addEventListener('click', () => {
         const next = !isOn(b);
         press(b, next);
-        squish();
-        render(next ? [b.dataset.topping!] : []);
+        if (!next) squish();
+        render(next);
         if (next) burstFrom(b, 10);
       })
     );
 
     $('[data-reset]').addEventListener('click', () => {
-      pickOne(sizeBtns, sizeBtns[1] ?? sizeBtns[0]);
+      pickOne(sizeBtns, sizeBtns.find((x) => x.dataset.size === root.dataset.defaultSize) ?? sizeBtns[0]);
       pickOne(flavorBtns, flavorBtns[0]);
       toppingBtns.forEach((x) => press(x, false));
+      pickOne(sauceBtns, sauceBtns[0]);
       squish();
       render();
     });
@@ -430,9 +650,20 @@ const hasWhatsapp = Boolean(negocio.whatsapp);
       const count = 2 + Math.floor(Math.random() * 3);
       const picked = shuffled.slice(0, count);
       toppingBtns.forEach((x) => press(x, picked.includes(x)));
+      pickOne(sauceBtns, rand(sauceBtns));
       squish();
-      render(picked.map((x) => x.dataset.topping!));
+      render(true);
+      pour();
       burstFrom(cup, 30);
+    });
+
+    // Placas de "Nuestros sabores"
+    document.addEventListener('pick-flavor', (e) => {
+      const btn = flavorBtns.find((b) => b.dataset.flavor === (e as CustomEvent<string>).detail);
+      if (!btn) return;
+      pickOne(flavorBtns, btn);
+      squish();
+      render();
     });
 
     render();

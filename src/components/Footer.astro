@@ -1,0 +1,33 @@
+---
+---
+
+<footer class="footer">
+  <div class="container row">
+    <p class="brand">Toppings Galore</p>
+    <p>Helado soft con toppings sin límite. © {new Date().getFullYear()}</p>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    background: var(--choco);
+    color: var(--pink-soft);
+    padding: 40px 24px;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .footer p {
+    margin: 0;
+  }
+  .brand {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 24px;
+    color: #fff;
+  }
+</style>

@@ -1,20 +1,22 @@
 ---
 import { tamanos, precio, formatoPrecio } from '../data/negocio';
 
-const ozInicial = 12;
+const ozInicial = 8;
 
-const icons: Record<string, { path: string; badge: string }> = {
-  mini: { path: 'M7 11h10l-1.5 9h-7z M8 11a4 4 0 0 1 8 0', badge: 'var(--cyan)' },
-  clasico: { path: 'M6 10h12l-2 11H8z M7 10a5 5 0 0 1 10 0 M12 3v2', badge: '#fff' },
-  galore: { path: 'M5 9h14l-2.5 12h-9z M6 9a6 6 0 0 1 12 0 M9 4l1 2 M15 4l-1 2 M12 2v3', badge: 'var(--yellow)' },
+import SizeCup from './SizeCup.astro';
+
+// Arte de cada tamaño: el vaso se dibuja a escala para que se note la diferencia.
+const arte: Record<string, { swirl: string; width: number; extra: boolean; sticker: string; ink: string }> = {
+  '8oz': { swirl: '#FFF6E0', width: 200, extra: false, sticker: 'var(--cyan)', ink: 'var(--choco-dark)' },
+  '12oz': { swirl: '#FFB3D1', width: 262, extra: true, sticker: 'var(--yellow)', ink: 'var(--choco-dark)' },
 };
-const sizes = tamanos.map((t) => ({ ...t, icon: icons[t.id]?.path ?? icons.mini.path, badge: icons[t.id]?.badge ?? '#fff' }));
+const sizes = tamanos.map((t) => ({ ...t, ...(arte[t.id] ?? arte['8oz']) }));
 ---
 
 <section id="menu" class="section menu">
   <div class="container">
     <h2 class="section-title reveal">Paga solo lo que sirves</h2>
-    <p class="section-lead reveal">Helado y toppings se pesan juntos. Llena tu vaso como quieras.</p>
+    <p class="section-lead reveal">Vasos de helado suave con los sabores y toppings que quieras. Helado y toppings se pesan juntos.</p>
 
     <div class="price-box reveal">
       <div class="sticker wobble">
@@ -25,7 +27,7 @@ const sizes = tamanos.map((t) => ({ ...t, icon: icons[t.id]?.path ?? icons.mini.
         <label for="oz-range" class="calc-label">
           Calcula tu vaso: <output for="oz-range" data-oz>{ozInicial} oz</output>
         </label>
-        <input id="oz-range" type="range" min="4" max="32" step="1" value={ozInicial} data-range />
+        <input id="oz-range" type="range" min="2" max="12" step="1" value={ozInicial} data-range />
         <p class="total">
           <span data-total>{formatoPrecio(ozInicial * precio.porOz)}</span>
           <span class="tax">{precio.nota}</span>
@@ -34,18 +36,19 @@ const sizes = tamanos.map((t) => ({ ...t, icon: icons[t.id]?.path ?? icons.mini.
       </div>
     </div>
 
-    <h3 class="sub reveal">Elige tu vaso</h3>
+    <h3 class="sub reveal">Tú escoges el tamaño</h3>
 
     <div class="cards">
       {sizes.map((s, i) => (
         <article class:list={['card', 'reveal', { featured: s.featured }]} style={`transition-delay:${i * 0.12}s`}>
           {s.featured && <span class="ribbon wobble">EL FAVORITO</span>}
-          <div class="icon" style={`background:${s.badge}`} aria-hidden="true">
-            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#702314" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d={s.icon} />
-            </svg>
+          <div class="stage" aria-hidden="true">
+            <span class="oz" style={`background:${s.sticker};color:${s.ink}`}>
+              <b>{s.name.replace(/\s*oz/i, '')}</b>oz
+            </span>
+            <SizeCup id={s.id} swirl={s.swirl} width={s.width} extra={s.extra} />
           </div>
-          <h3>{s.name}</h3>
+          <h3>Vaso de {s.name}</h3>
           <p>{s.text}</p>
         </article>
       ))}
@@ -99,10 +102,14 @@ const sizes = tamanos.map((t) => ({ ...t, icon: icons[t.id]?.path ?? icons.mini.
   .featured {
     background: var(--pink);
   }
-  .featured h3,
-  .featured p {
+  .featured h3 {
     color: #fff;
-    font-weight: 600;
+    -webkit-text-stroke: 6px var(--choco);
+    paint-order: stroke fill;
+  }
+  .featured p {
+    color: var(--choco-dark);
+    font-weight: 700;
   }
   .ribbon {
     position: absolute;
@@ -117,14 +124,68 @@ const sizes = tamanos.map((t) => ({ ...t, icon: icons[t.id]?.path ?? icons.mini.
     border-radius: 999px;
     border: 3px solid var(--choco);
   }
-  .icon {
-    width: 64px;
-    height: 64px;
-    border-radius: 20px;
-    border: 3px solid var(--choco);
+  .stage {
+    position: relative;
+    height: 360px;
     display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 10px;
+    border: 3px solid var(--choco);
+    border-radius: 24px;
+    background:
+      radial-gradient(rgb(5 203 216 / 0.35) 3px, transparent 3.5px) 0 0 / 24px 24px,
+      var(--cream);
+    overflow: hidden;
+  }
+  .featured .stage {
+    background:
+      radial-gradient(rgb(252 36 142 / 0.3) 3px, transparent 3.5px) 0 0 / 24px 24px,
+      var(--pink-soft);
+  }
+  .oz {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    z-index: 1;
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    border: 4px solid var(--choco);
+    box-shadow: 0 5px 0 var(--choco);
+    display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 18px;
+    line-height: 1;
+    rotate: -10deg;
+    transition: rotate 0.4s var(--bounce), scale 0.4s var(--bounce);
+  }
+  .oz b {
+    font-size: 38px;
+  }
+  .card:hover .oz {
+    rotate: 6deg;
+    scale: 1.1;
+  }
+  .stage :global(.size-cup) {
+    transition: transform 0.4s var(--bounce);
+  }
+  .card:hover .stage :global(.size-cup) {
+    transform: translateY(-6px) rotate(-3deg);
+  }
+  .card:hover .stage :global(.swirl) {
+    animation: swirl-bounce 0.7s var(--bounce);
+  }
+  @keyframes swirl-bounce {
+    35% { transform: scale(1.08, 0.9); }
+    70% { transform: scale(0.96, 1.06); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card:hover .stage :global(.swirl) { animation: none; }
   }
   h3 {
     font-size: 30px;

@@ -6,11 +6,17 @@ import logo from '../assets/logo.png';
 interface Props {
   title?: string;
   description?: string;
+  themeColor?: string;
+  skipHref?: string;
+  skipLabel?: string;
 }
 
 const {
   title = 'Toppings Galore — Helado soft con toppings',
   description = 'Helado soft recién servido con todos los toppings que quieras. Arma tu vaso en Toppings Galore.',
+  themeColor = '#FC248E',
+  skipHref = '#arma',
+  skipLabel = 'Saltar a Arma tu vaso',
 } = Astro.props;
 
 const ogImage = await getImage({ src: logo, width: 600, format: 'png' });
@@ -23,7 +29,7 @@ const ogUrl = Astro.site ? new URL(ogImage.src, Astro.site).href : ogImage.src;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#FC248E" />
+    <meta name="theme-color" content={themeColor} />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <meta name="generator" content={Astro.generator} />
     <meta property="og:type" content="website" />
@@ -39,9 +45,10 @@ const ogUrl = Astro.site ? new URL(ogImage.src, Astro.site).href : ogImage.src;
       rel="stylesheet"
     />
     <title>{title}</title>
+    <slot name="head" />
   </head>
   <body>
-    <a href="#arma" class="skip">Saltar a Arma tu vaso</a>
+    <a href={skipHref} class="skip">{skipLabel}</a>
     <slot />
     <a href="#inicio" class="to-top" data-top aria-label="Volver arriba">
       <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14l6-6 6 6"></path></svg>
