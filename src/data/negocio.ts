@@ -96,8 +96,8 @@ export const tamanos = [
 // Barquillas (precio fijo, sin impuesto).
 export const barquillas = [
   { id: 'jelly-cone', name: 'Jelly Cone', text: '1 sabor de helado + mermelada', price: 125 },
-  { id: 'color-basket', name: 'Color Basket', text: '1 sabor + mermelada + 1 topping', price: 175 },
-  { id: 'sweet-cup', name: 'Sweet Cup', text: '1 sabor + mermelada + 2 toppings', price: 165 },
+  { id: 'color-basket', name: 'Color Basket', text: '1 sabor + mermelada + 1 topping', price: 165 },
+  { id: 'sweet-cup', name: 'Sweet Cup', text: '1 sabor + mermelada + 2 toppings', price: 175 },
   { id: 'bonito-soft', name: 'Bonito Soft', text: '2 sabores + mermelada + 2 toppings', price: 200 },
 ];
 
